@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>ENG / HAMODEY QUIZ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --primary: #38bdf8;
+  --bg-dark: #0f172a;
+  --box-bg: #020617;
+  --choice-bg: #1e293b;
+  --correct: #16a34a;
+  --wrong: #dc2626;
+}
+
+body {
+  background: var(--bg-dark);
+  color: #fff;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  margin: 0;
+  padding: 10px;
+}
+
+#progress-wrapper {
+  width: 100%;
+  height: 8px;
+  background: #334155;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+#progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #818cf8);
+  border-radius: 10px;
+  transition: 0.4s;
+}
+
+.header { text-align: center; margin-bottom: 20px; }
+.name {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--primary);
+  text-shadow: 0 0 15px var(--primary);
+}
+
+.box {
+  background: var(--box-bg);
+  padding: 25px;
+  border-radius: 18px;
+  max-width: 800px;
+  margin: auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.question { font-size: 20px; margin-bottom: 20px; line-height: 1.6; }
+
+.choice {
+  background: var(--choice-bg);
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+  border: 1px solid transparent;
+}
+.choice:hover { background: #334155; border-color: var(--primary); }
+
+.correct { background: var(--correct) !important; animation: pulse 0.5s; }
+.wrong { background: var(--wrong) !important; animation: shake 0.4s; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.result-screen { text-align: center; }
+.result-score { font-size: 40px; color: var(--primary); margin-bottom: 20px; }
+
+.review-item {
+  text-align: left;
+  background: #1e293b;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  border-left: 5px solid var(--primary);
+}
+.review-q { font-weight: bold; margin-bottom: 5px; }
+.review-a { font-size: 14px; }
+
+.btn {
+  background: var(--primary);
+  color: #000;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 10px;
+  transition: 0.3s;
+}
+.btn:hover { transform: scale(1.05); opacity: 0.9; }
+
+footer { margin-top: 30px; text-align: center; color: #94a3b8; font-size: 14px; }
+footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);
+  padding: 8px 15px;
+  border-radius: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="progress-wrapper"><div id="progress-bar"></div></div>
+
+<div class="header">
+  <div class="name">🔥 ENG / HAMODEY 🔥</div>
+</div>
+
+<div class="box">
+  <div id="quiz"></div>
+</div>
+
+<footer>
+  <div style="margin-bottom:10px;">© 2026 — All Rights Reserved to <span style="color:#38bdf8;font-weight:bold;">ENG / HAMODEY</span></div>
+  <a href="https://www.instagram.com/mo7vmed_elbanna/?__pwa=1#" target="_blank">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" width="20"> mo7vmed_elbanna
+  </a>
+</footer>
+
+<script>
+// القائمة مرتبة ومطابقة لإجاباتك
+const questions = [
+{q:"1. I lived here when I was ten.", choices:["Past tense","Present tense","Future tense"], correct:0},
+{q:"2. I will live there when I am retired.", choices:["Past tense","Present tense","Future tense"], correct:2},
+{q:"3. I live here now.", choices:["Past tense","Present tense","Future tense"], correct:1},
+{q:"4. If I ___ queen for a day, I would eat cake for breakfast, lunch, and dinner.", choices:["was","were","be"], correct:1},
+{q:"5. My parents ___ yoga teachers.", choices:["are","is","were"], correct:0},
+{q:"6. My brother ___ a doctor.", choices:["are","his","is"], correct:2},
+{q:"7. On ___ first day of work, Ahmed was a little nervous.", choices:["her","his","them"], correct:1},
+{q:"8. I wish I ___ able to go on vacation with you.", choices:["Were","be","was"], correct:0},
+{q:"9. On Ahmed's first day of work, ___ was a little nervous.", choices:["his","it's","he"], correct:2},
+{q:"10. Almost every job requires workers to use verbal ___ skills.", choices:["writing","communication","reading"], correct:1},
+{q:"11. ___ communication encompasses both how you deliver and how you receive them.", choices:["Verbal","Nonverbal","reading"], correct:0},
+{q:"12. Your ___ need to be focused upon identifying and addressing your clients' needs.", choices:["conversations","formal","reading skill"], correct:0},
+{q:"13. Written communication relies on ___, punctuation and word choice.", choices:["identifying","grammar","verbal communication"], correct:1},
+{q:"14. Public speaking is a talent that is honed both through practice and through ___.", choices:["casual training","skills","formal training"], correct:2},
+{q:"15. Your resume should be ___ and focused your strengths.", choices:["difficult","complicated","easy"], correct:2},
+{q:"16. In your job interview you want to make sure your responses are ___, concise and concrete.", choices:["difficult","complicated","clear"], correct:2},
+{q:"17. In your emails it's important that your ___ conveys your professionalism, credibility and friendliness.", choices:["writing","reading","verbal communication"], correct:0},
+{q:"18. Your ___ should be composed of more rich detail and well-constructed sentences.", choices:["resume","cover letter","emails"], correct:1},
+{q:"19. In your thank you letter or email allows you to show your ability to balance professionalism and ___.", choices:["clear","concise","friendliness"], correct:2},
+{q:"20. The ___ meeting where people work together on the same project with a common objective.", choices:["weekly","daily","irregular"], correct:1},
+{q:"21. The ___ composed of people whose normal work does not bring them into contact.", choices:["weekly","daily","irregular meeting"], correct:2},
+{q:"22. The ___ meeting where members work on different but parallel projects.", choices:["weekly or monthly","daily","irregular"], correct:0},
+{q:"23. ___ is the place where the group revises, updates, and adds to what it knows as a group.", choices:["An email","conversation","A meeting"], correct:2},
+{q:"24. ___ talk is the perfect example to illustrate this point.", choices:["Small","long","fast"], correct:0},
+{q:"25. Reading and ___ skills are heavily related in language learning.", choices:["writing","speaking","talking"], correct:0},
+{q:"26. Scanning is done for ___ the specific information of the passage.", choices:["fast reading","learning","grabbing"], correct:2},
+{q:"27. There are ___ strategies to be taught for enhancing reading capabilities.", choices:["eight","six","three"], correct:1},
+{q:"28. ___ are needed to make yourself understood in English written communication.", choices:["writing skills","talking skills","Reading skill"], correct:2},
+{q:"29. ___ is a passive skill of language learning.", choices:["Reading","talking","scanning"], correct:0},
+{q:"30. A ___ block of text without paragraphs can leave readers confused and annoyed.", choices:["Small","clear","big"], correct:2},
+{q:"31. There are many types of activities such as grammar and ___.", choices:["punctuation","word choice","vocabulary"], correct:2},
+{q:"32. Consider how to make writing activities meaningful by thinking about ___ and purpose.", choices:["meaning","grammar","context"], correct:2},
+{q:"33. When writing is done ___, it means the most effective words are being used.", choices:["clarity","concisely","long"], correct:1},
+{q:"34. There are certain ___ and endings which are commonly used in different circumstances.", choices:["text","introduction","beginnings"], correct:2},
+{q:"35. reading + writing = ___ literacy skills.", choices:["longer","stronger","faster"], correct:1},
+{q:"36. ___ refer to Higher order thinking skills.", choices:["SDL","HLT","HOTS"], correct:2},
+{q:"37. Writing about what has been read ___ reading comprehension.", choices:["weak","enhances","concisely"], correct:1},
+{q:"38. Meaning ___: One of external factors that effect on organization work.", choices:["economic environment","internal environment","external environment"], correct:2},
+{q:"39. Mention two inputs of ___ environment: Capital and Labor.", choices:["social","external","economic"], correct:2},
+{q:"40. Another major economic input is the availability ___.", choices:["clients","employers","managers"], correct:2},
+{q:"41. Factors that effect on ___ is internal while the others are external.", choices:["business organization","managers","communication"], correct:0},
+{q:"42. The economic environment related to ___ & Capital and Labor.", choices:["managers","relations","price levels"], correct:2},
+{q:"43. SOL refer to ___.", choices:["Social of learning","Standards of learning","social environment"], correct:1},
+{q:"44. ___ means English students learning.", choices:["ESL","EFL","ESS"], correct:1},
+{q:"45. ___ denoting the sum total of the knowledge.", choices:["revolutions","Technology","knowing"], correct:1},
+{q:"46. To succeed in capturing customers, a business must try its best to know what people want and will ___.", choices:["sell","need","buy"], correct:2},
+{q:"47. One of the critical aspects of any organization's environment is the state of ___.", choices:["capital","customers","technology"], correct:2},
+{q:"48. It is easy to rapid  ___ developments as revolutions.", choices:["technological","social","economic"], correct:0},
+{q:"49. The computer can ___ our ability to store and supply data.", choices:["decrease","guess","increase"], correct:2},
+{q:"50. The environment made up of attitudes, desires, expectations is called ___.", choices:["Ethical environment","economic environment","social environment"], correct:2},
+{q:"51. The environment which could well be included as an element in the social environment is called ___.", choices:["The ethical environment","economic environment","social environment"], correct:0},
+{q:"52. The political environment is primary a complex of ___.", choices:["roles","needs","laws"], correct:2},
+{q:"53. ___ environment is made up of the attitudes and desires.", choices:["The economic","The political","The social"], correct:2},
+{q:"54. Political environments - the attitudes and actions of ___.", choices:["customers","employers","organization"], correct:2},
+{q:"55. the Virginia standards of learning support the use of extended ___ activities.", choices:["reading","writing","speaking"], correct:1},
+{q:"56. There are ___ effective strategies to enhance reading.", choices:["two","three","four"], correct:1},
+{q:"57. The customers represent one of ___ for the economic environment.", choices:["output","input","factors"], correct:1},
+{q:"58. ___ is a status arena.", choices:["social environment","organization","A meeting"], correct:2},
+{q:"59. You must Know your goal ___ you begin writing.", choices:["before","after","between"], correct:0},
+{q:"60. Correct tense to describe general facts about your life?", choices:["Present perfect","Simple past","Present simple"], correct:2},
+{q:"61. What is one of the best ways to improve public speaking skills?", choices:["Avoiding difficult topics","Practicing and engaging regularly","Limiting eye contact"], correct:1},
+{q:"62. Which is NOT considered part of effective written communication?", choices:["Punctuation","Grammar","Body language"], correct:2},
+{q:"63. Which characteristic is NOT one of the five key qualities? (Ambiguity)", choices:["Conciseness","Ambiguity","Active Voice"], correct:1},
+{q:"64. Why is editing important in written communication?", choices:["To ensure clarity and professionalism","To make writing longer","To avoid outlines"], correct:0},
+{q:"65. Which is NOT a recommended component of a self-introduction in class?", choices:["Mentioning your name","Providing a detailed biography","Stating purpose"], correct:1},
+{q:"66. What should you focus on when introducing yourself in an interview?", choices:["Every job ever","Relevant experience and interest","Making jokes"], correct:1},
+{q:"67. I wanted to meet her there on time, ___ I got stuck in traffic.", choices:["and","but","or"], correct:1},
+{q:"68. Your resume should be ___ and focused your strengths.", choices:["difficult","easy","complicated"], correct:1},
+{q:"69. In your job interview you want to make sure your responses are ___.", choices:["clear","Mysterious","complicated"], correct:0},
+{q:"70. You can't wear socks ___ sandals.", choices:["but","or","and"], correct:2},
+{q:"71. Verbal communication encompasses both how you ___ and how you receive them.", choices:["Send","Understand","deliver"], correct:2},
+{q:"72. Basically, reading can be of two types: extensive and ___.", choices:["intensive","Short","sort"], correct:0},
+{q:"73. What do both formal and casual self-introductions require?", choices:["hobbies","the same sort of language and body language","achievement only"], correct:1},
+{q:"74. Which is not mentioned as an essential building block?", choices:["audience","active listening","using complex Jargon"], correct:2},
+{q:"75. I wanted to meet her there on time, ___ I got stuck in traffic.", choices:["and","but","or"], correct:1},
+{q:"76. What part of speech connects two independent clauses?", choices:["Interjection","Preposition","Conjunction"], correct:2},
+{q:"77. Which of the following is an example of an adverb?", choices:["Slow","Quickly","Fast"], correct:1},
+{q:"78. Identify the pronoun in: 'She went to the store.'", choices:["Went","She","To"], correct:1},
+{q:"79. Which is the first step in improving your written communication skills?", choices:["Know your goal before you begin writing","Include details","Use informal"], correct:0}
+];
+
+let index = 0;
+let score = 0;
+let locked = false;
+let userHistory = []; 
+const quiz = document.getElementById("quiz");
+const progBar = document.getElementById("progress-bar");
+
+function speak(text){
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "en-US";
+  window.speechSynthesis.speak(msg);
+}
+
+function showQuestion(){
+  const progress = (index / questions.length) * 100;
+  progBar.style.width = progress + "%";
+
+  if(index >= questions.length){
+    finishQuiz();
+    return;
+  }
+
+  locked = false;
+  const q = questions[index];
+  quiz.innerHTML = `
+    <div style="color:var(--primary); font-size:14px; margin-bottom:10px;">Question ${index+1} / ${questions.length}</div>
+    <div class="question">${q.q}</div>
+    ${q.choices.map((c,i)=>`<div class="choice" onclick="answer(this,${i})">${c}</div>`).join("")}
+  `;
+}
+
+function answer(el, i){
+  if(locked) return;
+  locked = true;
+  const q = questions[index];
+  
+  userHistory.push({
+    question: q.q,
+    userAnswer: q.choices[i],
+    correctAnswer: q.choices[q.correct],
+    isCorrect: i === q.correct
+  });
+
+  if(i === q.correct){
+    el.classList.add("correct");
+    score++;
+    speak("Correct");
+  } else {
+    el.classList.add("wrong");
+    const choices = document.querySelectorAll(".choice");
+    choices[q.correct].classList.add("correct");
+    speak("Incorrect");
+  }
+
+  setTimeout(() => { index++; showQuestion(); }, 1200);
+}
+
+function finishQuiz(){
+  progBar.style.width = "100%";
+  const percent = Math.round((score / questions.length) * 100);
+  
+  if(percent >= 50) {
+    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+  }
+
+  quiz.innerHTML = `
+    <div class="result-screen">
+      <div class="result-score">${score} / ${questions.length}</div>
+      <h3>${percent >= 50 ? "Excellent Job, Engineer! 🎉" : "Good Try! 💪"}</h3>
+      <p>Percentage: ${percent}%</p>
+      <button class="btn" onclick="location.reload()">Restart Quiz</button>
+      <button class="btn" style="background:#fff" onclick="showReview()">Review Answers 🧐</button>
+    </div>
+  `;
+}
+
+function showReview(){
+  let reviewHTML = `<h3 style="color:var(--primary)">Detailed Review:</h3>`;
+  userHistory.forEach((item, idx) => {
+    reviewHTML += `
+      <div class="review-item" style="border-left-color: ${item.isCorrect ? 'var(--correct)' : 'var(--wrong)'}">
+        <div class="review-q">${item.question}</div>
+        <div class="review-a">
+          Your Answer: <span style="color:${item.isCorrect ? 'var(--correct)' : 'var(--wrong)'}">${item.userAnswer}</span><br>
+          ${!item.isCorrect ? `Correct Answer: <span style="color:var(--correct)">${item.correctAnswer}</span>` : ""}
+        </div>
+      </div>
+    `;
+  });
+  reviewHTML += `<button class="btn" onclick="location.reload()">Back to Home</button>`;
+  quiz.innerHTML = reviewHTML;
+  window.scrollTo(0,0);
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
